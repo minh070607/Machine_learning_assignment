@@ -1,0 +1,780 @@
+{
+ "n_rows": 456,
+ "n_cols": 12,
+ "class_counts_raw": {
+  "0": 288,
+  "1": 168
+ },
+ "missing_per_col": {
+  "structural_mass_ratio": 1,
+  "recent_precipitation": 2,
+  "infrastructure_age": 4,
+  "vibration_exposure": 1,
+  "moisture_stress": 3
+ },
+ "missing_cells": 11,
+ "rows_with_missing": 11,
+ "season_levels_raw": {
+  "summer": 133,
+  "autumn": 122,
+  "winter": 115,
+  "spring": 85,
+  "sumer": 1
+ },
+ "window_levels_raw": {
+  "night": 172,
+  "morning": 148,
+  "afternoon": 135,
+  "morni7ng": 1
+ },
+ "duplicates": 0,
+ "mf_outliers": [
+  91.158,
+  91.158
+ ],
+ "mf_outlier_rows": [
+  11,
+  423
+ ],
+ "mf_max_valid": 40.45,
+ "mf_min": 24.92,
+ "r_mf_sd": 0.972,
+ "mf_expected_from_sd": [
+  31.3,
+  32.1
+ ],
+ "recent_precip_zeros": 11,
+ "age_top2": [
+  109.1,
+  125.3,
+  125.9
+ ],
+ "missing_after_rules": 13,
+ "n_train": 364,
+ "n_test": 92,
+ "train_counts": {
+  "0": 230,
+  "1": 134
+ },
+ "test_counts": {
+  "0": 58,
+  "1": 34
+ },
+ "train_medians": {
+  "material_flexibility": 31.94,
+  "structural_mass_ratio": 11.879,
+  "recent_precipitation": 3.003,
+  "infrastructure_age": 65.235,
+  "surface_debris": 9.131,
+  "vibration_exposure": 4.961,
+  "asset_density": 2.607,
+  "moisture_stress": 0.02
+ },
+ "mf_outliers_in": {
+  "train": 2,
+  "test": 0
+ },
+ "screen": {
+  "inspection_season": {
+   "chi2": 163.6,
+   "dof": 3,
+   "p": 3.07e-35,
+   "rate": {
+    "autumn": 34.0,
+    "spring": 16.9,
+    "summer": 85.3,
+    "winter": 3.0
+   },
+   "n": {
+    "summer": 102,
+    "winter": 100,
+    "autumn": 97,
+    "spring": 65
+   }
+  },
+  "inspection_window": {
+   "chi2": 2.05,
+   "dof": 2,
+   "p": 0.359,
+   "rate": {
+    "afternoon": 36.1,
+    "morning": 41.7,
+    "night": 33.1
+   },
+   "n": {
+    "night": 136,
+    "morning": 120,
+    "afternoon": 108
+   }
+  },
+  "inspector_id": {
+   "chi2": 9.96,
+   "dof": 10,
+   "p": 0.444,
+   "rate": {
+    "1": 47.4,
+    "2": 39.5,
+    "3": 39.5,
+    "4": 38.9,
+    "5": 25.0,
+    "6": 26.3,
+    "7": 33.3,
+    "8": 46.4,
+    "9": 28.6,
+    "10": 48.4,
+    "11": 43.5
+   },
+   "n": {
+    "3": 43,
+    "5": 40,
+    "6": 38,
+    "2": 38,
+    "4": 36,
+    "9": 35,
+    "7": 33,
+    "10": 31,
+    "8": 28,
+    "11": 23,
+    "1": 19
+   }
+  }
+ },
+ "corr_with_failure_train": {
+  "material_flexibility": 0.654,
+  "structural_mass_ratio": 0.589,
+  "recent_precipitation": 0.657,
+  "infrastructure_age": 0.627,
+  "surface_debris": 0.695,
+  "vibration_exposure": 0.277,
+  "asset_density": 0.696,
+  "moisture_stress": 0.304
+ },
+ "high_corr_pairs_train": [
+  [
+   "material_flexibility",
+   "surface_debris",
+   0.971
+  ],
+  [
+   "recent_precipitation",
+   "asset_density",
+   0.93
+  ]
+ ],
+ "class_means_train": {
+  "material_flexibility": {
+   "0": 30.99,
+   "1": 34.66
+  },
+  "structural_mass_ratio": {
+   "0": 11.83,
+   "1": 12.54
+  },
+  "recent_precipitation": {
+   "0": 2.48,
+   "1": 4.31
+  },
+  "infrastructure_age": {
+   "0": 61.8,
+   "1": 80.51
+  },
+  "surface_debris": {
+   "0": 8.86,
+   "1": 9.99
+  },
+  "vibration_exposure": {
+   "0": 4.95,
+   "1": 4.99
+  },
+  "asset_density": {
+   "0": 2.52,
+   "1": 2.9
+  },
+  "moisture_stress": {
+   "0": 0.02,
+   "1": 0.06
+  }
+ },
+ "season_rate_all": {
+  "autumn": 32.0,
+  "spring": 12.9,
+  "summer": 85.8,
+  "winter": 2.6
+ },
+ "season_n_all": {
+  "summer": 134,
+  "autumn": 122,
+  "winter": 115,
+  "spring": 85
+ },
+ "season_fail_all": {
+  "autumn": 39,
+  "spring": 11,
+  "summer": 115,
+  "winter": 3
+ },
+ "n_configs": {
+  "Neural Network": 36,
+  "Decision Tree": 28,
+  "Logistic Regression": 12
+ },
+ "best": {
+  "Logistic Regression": {
+   "model": "Logistic Regression",
+   "p_penalty": "L1",
+   "p_C": 1.0,
+   "cv_auc_mean": 0.9644,
+   "cv_auc_sd": 0.0382,
+   "cv_f1_mean": 0.8816,
+   "cv_f1_sd": 0.07,
+   "cv_recall_mean": 0.8586,
+   "cv_recall_sd": 0.1064,
+   "cv_precision_mean": 0.9152,
+   "cv_precision_sd": 0.0734,
+   "cv_acc_mean": 0.9167,
+   "cv_acc_sd": 0.0466,
+   "cv_bacc_mean": 0.9047,
+   "cv_bacc_sd": 0.0561,
+   "train_auc_mean": 0.9716
+  },
+  "Decision Tree": {
+   "model": "Decision Tree",
+   "cv_auc_mean": 0.9463,
+   "cv_auc_sd": 0.0515,
+   "cv_f1_mean": 0.833,
+   "cv_f1_sd": 0.0949,
+   "cv_recall_mean": 0.8143,
+   "cv_recall_sd": 0.1288,
+   "cv_precision_mean": 0.8656,
+   "cv_precision_sd": 0.0966,
+   "cv_acc_mean": 0.882,
+   "cv_acc_sd": 0.0665,
+   "cv_bacc_mean": 0.868,
+   "cv_bacc_sd": 0.0761,
+   "train_auc_mean": 0.9798,
+   "p_max_depth": "5",
+   "p_min_samples_leaf": 10.0
+  },
+  "Neural Network": {
+   "model": "Neural Network",
+   "cv_auc_mean": 0.9631,
+   "cv_auc_sd": 0.0402,
+   "cv_f1_mean": 0.8673,
+   "cv_f1_sd": 0.0804,
+   "cv_recall_mean": 0.8414,
+   "cv_recall_sd": 0.1064,
+   "cv_precision_mean": 0.9023,
+   "cv_precision_sd": 0.0825,
+   "cv_acc_mean": 0.9067,
+   "cv_acc_sd": 0.0539,
+   "cv_bacc_mean": 0.8932,
+   "cv_bacc_sd": 0.0625,
+   "train_auc_mean": 0.9711,
+   "p_hidden": "10-10",
+   "p_alpha": 10.0
+  }
+ },
+ "ablation": {
+  "Decision Tree": {
+   "+ inspection_window": 0.9463,
+   "+ window + inspector_id": 0.9422,
+   "8 numeric + season (chosen)": 0.9463,
+   "8 numeric only": 0.8932
+  },
+  "Logistic Regression": {
+   "+ inspection_window": 0.9642,
+   "+ window + inspector_id": 0.9632,
+   "8 numeric + season (chosen)": 0.9644,
+   "8 numeric only": 0.928
+  },
+  "Neural Network": {
+   "+ inspection_window": 0.9619,
+   "+ window + inspector_id": 0.9623,
+   "8 numeric + season (chosen)": 0.9631,
+   "8 numeric only": 0.9254
+  }
+ },
+ "test": {
+  "TN": 57,
+  "FP": 1,
+  "FN": 3,
+  "TP": 31,
+  "auc": 0.997,
+  "acc": 0.9565,
+  "precision": 0.9688,
+  "recall": 0.9118,
+  "specificity": 0.9828,
+  "f1": 0.9394,
+  "bacc": 0.9473,
+  "mcc": 0.9066
+ },
+ "test_ci95": {
+  "auc": [
+   0.989,
+   1.0
+  ],
+  "acc": [
+   0.913,
+   0.989
+  ],
+  "recall": [
+   0.794,
+   1.0
+  ],
+  "precision": [
+   0.903,
+   1.0
+  ],
+  "f1": [
+   0.871,
+   0.986
+  ]
+ },
+ "test_all_families_for_record": {
+  "Logistic Regression": 0.997,
+  "Decision Tree": 0.9873,
+  "Neural Network": 0.9934
+ },
+ "intercept": -0.776,
+ "coef": {
+  "material_flexibility": 0.0,
+  "structural_mass_ratio": 0.0,
+  "recent_precipitation": 0.0,
+  "infrastructure_age": 0.169606,
+  "surface_debris": 1.435084,
+  "vibration_exposure": 0.0,
+  "asset_density": 1.106437,
+  "moisture_stress": 0.0,
+  "season=autumn": 0.0,
+  "season=spring": -1.685365,
+  "season=summer": 2.020905,
+  "season=winter": -2.202527
+ },
+ "odds_ratio": {
+  "material_flexibility": 1.0,
+  "structural_mass_ratio": 1.0,
+  "recent_precipitation": 1.0,
+  "infrastructure_age": 1.1848,
+  "surface_debris": 4.2,
+  "vibration_exposure": 1.0,
+  "asset_density": 3.0236,
+  "moisture_stress": 1.0,
+  "season=autumn": 1.0,
+  "season=spring": 0.1854,
+  "season=summer": 7.5451,
+  "season=winter": 0.1105
+ },
+ "zeroed_by_L1": [
+  "material_flexibility",
+  "structural_mass_ratio",
+  "recent_precipitation",
+  "vibration_exposure",
+  "moisture_stress",
+  "season=autumn"
+ ],
+ "scaler_sd_train": {
+  "material_flexibility": 2.705,
+  "structural_mass_ratio": 0.582,
+  "recent_precipitation": 1.341,
+  "infrastructure_age": 14.286,
+  "surface_debris": 0.785,
+  "vibration_exposure": 0.08,
+  "asset_density": 0.263,
+  "moisture_stress": 0.052
+ },
+ "perm_importance_test_auc_drop": {
+  "inspection_season": [
+   0.094,
+   0.0244
+  ],
+  "surface_debris": [
+   0.0487,
+   0.0171
+  ],
+  "asset_density": [
+   0.0203,
+   0.0102
+  ],
+  "infrastructure_age": [
+   0.0022,
+   0.0015
+  ],
+  "inspector_id": [
+   0.0,
+   0.0
+  ],
+  "material_flexibility": [
+   0.0,
+   0.0
+  ],
+  "structural_mass_ratio": [
+   0.0,
+   0.0
+  ],
+  "recent_precipitation": [
+   0.0,
+   0.0
+  ],
+  "vibration_exposure": [
+   0.0,
+   0.0
+  ],
+  "inspection_window": [
+   0.0,
+   0.0
+  ],
+  "moisture_stress": [
+   0.0,
+   0.0
+  ]
+ },
+ "oof_auc": 0.9608,
+ "threshold_oof": {
+  "0.5": {
+   "TN": 218,
+   "FP": 12,
+   "FN": 18,
+   "TP": 116,
+   "auc": 0.961,
+   "acc": 0.918,
+   "precision": 0.906,
+   "recall": 0.866,
+   "specificity": 0.948,
+   "f1": 0.885,
+   "bacc": 0.907,
+   "mcc": 0.822
+  },
+  "0.4": {
+   "TN": 208,
+   "FP": 22,
+   "FN": 12,
+   "TP": 122,
+   "auc": 0.961,
+   "acc": 0.907,
+   "precision": 0.847,
+   "recall": 0.91,
+   "specificity": 0.904,
+   "f1": 0.878,
+   "bacc": 0.907,
+   "mcc": 0.804
+  },
+  "0.3": {
+   "TN": 204,
+   "FP": 26,
+   "FN": 10,
+   "TP": 124,
+   "auc": 0.961,
+   "acc": 0.901,
+   "precision": 0.827,
+   "recall": 0.925,
+   "specificity": 0.887,
+   "f1": 0.873,
+   "bacc": 0.906,
+   "mcc": 0.796
+  },
+  "0.2": {
+   "TN": 196,
+   "FP": 34,
+   "FN": 7,
+   "TP": 127,
+   "auc": 0.961,
+   "acc": 0.887,
+   "precision": 0.789,
+   "recall": 0.948,
+   "specificity": 0.852,
+   "f1": 0.861,
+   "bacc": 0.9,
+   "mcc": 0.777
+  }
+ },
+ "group_test_season": {
+  "autumn": {
+   "n": 25,
+   "failures": 6,
+   "TP": 5,
+   "FN": 1,
+   "FP": 0,
+   "TN": 19,
+   "recall": 0.833,
+   "fpr": 0.0,
+   "acc": 0.96,
+   "mean_pred_prob": 0.304
+  },
+  "spring": {
+   "n": 20,
+   "failures": 0,
+   "TP": 0,
+   "FN": 0,
+   "FP": 0,
+   "TN": 20,
+   "recall": null,
+   "fpr": 0.0,
+   "acc": 1.0,
+   "mean_pred_prob": 0.035
+  },
+  "summer": {
+   "n": 32,
+   "failures": 28,
+   "TP": 26,
+   "FN": 2,
+   "FP": 1,
+   "TN": 3,
+   "recall": 0.929,
+   "fpr": 0.25,
+   "acc": 0.906,
+   "mean_pred_prob": 0.831
+  },
+  "winter": {
+   "n": 15,
+   "failures": 0,
+   "TP": 0,
+   "FN": 0,
+   "FP": 0,
+   "TN": 15,
+   "recall": null,
+   "fpr": 0.0,
+   "acc": 1.0,
+   "mean_pred_prob": 0.011
+  }
+ },
+ "group_oof_season": {
+  "autumn": {
+   "n": 97,
+   "failures": 33,
+   "TP": 25,
+   "FN": 8,
+   "FP": 3,
+   "TN": 61,
+   "recall": 0.758,
+   "fpr": 0.047,
+   "acc": 0.887,
+   "mean_pred_prob": 0.344
+  },
+  "spring": {
+   "n": 65,
+   "failures": 11,
+   "TP": 6,
+   "FN": 5,
+   "FP": 6,
+   "TN": 48,
+   "recall": 0.545,
+   "fpr": 0.111,
+   "acc": 0.831,
+   "mean_pred_prob": 0.197
+  },
+  "summer": {
+   "n": 102,
+   "failures": 87,
+   "TP": 83,
+   "FN": 4,
+   "FP": 3,
+   "TN": 12,
+   "recall": 0.954,
+   "fpr": 0.2,
+   "acc": 0.931,
+   "mean_pred_prob": 0.839
+  },
+  "winter": {
+   "n": 100,
+   "failures": 3,
+   "TP": 2,
+   "FN": 1,
+   "FP": 0,
+   "TN": 97,
+   "recall": 0.667,
+   "fpr": 0.0,
+   "acc": 0.99,
+   "mean_pred_prob": 0.04
+  }
+ },
+ "group_oof_window": {
+  "afternoon": {
+   "n": 108,
+   "failures": 39,
+   "TP": 33,
+   "FN": 6,
+   "FP": 3,
+   "TN": 66,
+   "recall": 0.846,
+   "fpr": 0.043,
+   "acc": 0.917,
+   "mean_pred_prob": 0.354
+  },
+  "morning": {
+   "n": 120,
+   "failures": 50,
+   "TP": 44,
+   "FN": 6,
+   "FP": 2,
+   "TN": 68,
+   "recall": 0.88,
+   "fpr": 0.029,
+   "acc": 0.933,
+   "mean_pred_prob": 0.404
+  },
+  "night": {
+   "n": 136,
+   "failures": 45,
+   "TP": 39,
+   "FN": 6,
+   "FP": 7,
+   "TN": 84,
+   "recall": 0.867,
+   "fpr": 0.077,
+   "acc": 0.904,
+   "mean_pred_prob": 0.361
+  }
+ },
+ "group_oof_inspector": {
+  "1": {
+   "n": 19,
+   "failures": 9,
+   "TP": 6,
+   "FN": 3,
+   "FP": 0,
+   "TN": 10,
+   "recall": 0.667,
+   "fpr": 0.0,
+   "acc": 0.842,
+   "mean_pred_prob": 0.421
+  },
+  "2": {
+   "n": 38,
+   "failures": 15,
+   "TP": 12,
+   "FN": 3,
+   "FP": 0,
+   "TN": 23,
+   "recall": 0.8,
+   "fpr": 0.0,
+   "acc": 0.921,
+   "mean_pred_prob": 0.358
+  },
+  "3": {
+   "n": 43,
+   "failures": 17,
+   "TP": 15,
+   "FN": 2,
+   "FP": 3,
+   "TN": 23,
+   "recall": 0.882,
+   "fpr": 0.115,
+   "acc": 0.884,
+   "mean_pred_prob": 0.416
+  },
+  "4": {
+   "n": 36,
+   "failures": 14,
+   "TP": 11,
+   "FN": 3,
+   "FP": 0,
+   "TN": 22,
+   "recall": 0.786,
+   "fpr": 0.0,
+   "acc": 0.917,
+   "mean_pred_prob": 0.304
+  },
+  "5": {
+   "n": 40,
+   "failures": 10,
+   "TP": 9,
+   "FN": 1,
+   "FP": 1,
+   "TN": 29,
+   "recall": 0.9,
+   "fpr": 0.033,
+   "acc": 0.95,
+   "mean_pred_prob": 0.28
+  },
+  "6": {
+   "n": 38,
+   "failures": 10,
+   "TP": 10,
+   "FN": 0,
+   "FP": 1,
+   "TN": 27,
+   "recall": 1.0,
+   "fpr": 0.036,
+   "acc": 0.974,
+   "mean_pred_prob": 0.33
+  },
+  "7": {
+   "n": 33,
+   "failures": 11,
+   "TP": 11,
+   "FN": 0,
+   "FP": 3,
+   "TN": 19,
+   "recall": 1.0,
+   "fpr": 0.136,
+   "acc": 0.909,
+   "mean_pred_prob": 0.401
+  },
+  "8": {
+   "n": 28,
+   "failures": 13,
+   "TP": 11,
+   "FN": 2,
+   "FP": 2,
+   "TN": 13,
+   "recall": 0.846,
+   "fpr": 0.133,
+   "acc": 0.857,
+   "mean_pred_prob": 0.474
+  },
+  "9": {
+   "n": 35,
+   "failures": 10,
+   "TP": 9,
+   "FN": 1,
+   "FP": 2,
+   "TN": 23,
+   "recall": 0.9,
+   "fpr": 0.08,
+   "acc": 0.914,
+   "mean_pred_prob": 0.345
+  },
+  "10": {
+   "n": 31,
+   "failures": 15,
+   "TP": 12,
+   "FN": 3,
+   "FP": 0,
+   "TN": 16,
+   "recall": 0.8,
+   "fpr": 0.0,
+   "acc": 0.903,
+   "mean_pred_prob": 0.411
+  },
+  "11": {
+   "n": 23,
+   "failures": 10,
+   "TP": 10,
+   "FN": 0,
+   "FP": 0,
+   "TN": 13,
+   "recall": 1.0,
+   "fpr": 0.0,
+   "acc": 1.0,
+   "mean_pred_prob": 0.45
+  }
+ },
+ "tree_depth3_test_auc_for_record": 0.9873,
+ "tree_depth3_importances": {
+  "surface_debris": 0.733,
+  "season=summer": 0.135,
+  "asset_density": 0.079,
+  "structural_mass_ratio": 0.028,
+  "season=spring": 0.026
+ },
+ "tree_depth5_test_auc_for_record": 0.9873,
+ "tree_depth5_importances": {
+  "surface_debris": 0.728,
+  "season=summer": 0.134,
+  "asset_density": 0.078,
+  "structural_mass_ratio": 0.028,
+  "season=spring": 0.025,
+  "infrastructure_age": 0.005,
+  "season=autumn": 0.002
+ }
+}
