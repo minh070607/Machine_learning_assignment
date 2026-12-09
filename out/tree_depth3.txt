@@ -1,0 +1,19 @@
+|--- surface_debris <= 9.49
+|   |--- season=summer <= 0.50
+|   |   |--- asset_density <= 2.74
+|   |   |   |--- weights: [191.00, 3.00] class: 0
+|   |   |--- asset_density >  2.74
+|   |   |   |--- weights: [12.00, 6.00] class: 0
+|   |--- season=summer >  0.50
+|   |   |--- asset_density <= 2.61
+|   |   |   |--- weights: [12.00, 4.00] class: 0
+|   |   |--- asset_density >  2.61
+|   |   |   |--- weights: [2.00, 16.00] class: 1
+|--- surface_debris >  9.49
+|   |--- structural_mass_ratio <= 11.96
+|   |   |--- weights: [6.00, 7.00] class: 1
+|   |--- structural_mass_ratio >  11.96
+|   |   |--- season=spring <= 0.50
+|   |   |   |--- weights: [1.00, 87.00] class: 1
+|   |   |--- season=spring >  0.50
+|   |   |   |--- weights: [6.00, 11.00] class: 1
