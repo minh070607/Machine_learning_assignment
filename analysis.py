@@ -259,7 +259,10 @@ oof = cross_val_predict(Pipeline([("prep", preprocessor(CATS, True)), ("model", 
 R["oof_auc"] = round(roc_auc_score(ytr, oof), 4)
 R["threshold_oof"] = {str(t): {k: (round(v, 3) if isinstance(v, float) else v)
                                for k, v in metrics(ytr.values, oof, t).items()}
-                      for t in (0.5, 0.4, 0.3, 0.2)}
+                      for t in (0.5, 0.4, 0.3, 0.2, 0.16)}
+for result in R["threshold_oof"].values():
+    result["flagged"] = result["TP"] + result["FP"]
+    result["cost_5_to_1"] = 5 * result["FN"] + result["FP"]
 
 
 def by_group(Xpart, ytrue, prob, col):
