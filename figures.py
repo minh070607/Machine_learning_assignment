@@ -45,14 +45,14 @@ digraph G {
   edge  [color="#666666", penwidth=1.2, arrowsize=0.7, fontname="Liberation Sans", fontsize=10.5, fontcolor="#666666"];
 
   raw   [label=<<b>1  Understand</b><br/>456 city blocks × 12 variables<br/>failure: 168 (36.8%) vs 288 (63.2%)>];
-  clean [label=<<b>2  Rule-based cleaning (whole file)</b><br/>2 typos fixed · 2 impossible values → missing>];
+  clean [label=<<b>2  Rule-based cleaning (whole file)</b><br/>2 typos corrected - 2 suspect readings set to missing>];
   split [label=<<b>3  Stratified 80 / 20 split</b> (seed 42)>];
-  train [label=<<b>Training set</b><br/>364 blocks<br/>230 no failure · 134 failure>, fillcolor="#e8f1fc", color="#257de0"];
-  test  [label=<<b>Test set — locked away</b><br/>92 blocks<br/>58 no failure · 34 failure>, fillcolor="#fdeee6", color="#f47230"];
+  train [label=<<b>Training set</b><br/>364 blocks<br/>230 no failure - 134 failure>, fillcolor="#e8f1fc", color="#257de0"];
+  test  [label=<<b>Held-out test set</b><br/>92 blocks<br/>58 no failure - 34 failure>, fillcolor="#fdeee6", color="#f47230"];
   screen[label=<<b>4  Screen variables</b> (training only)<br/>χ² tests, correlations → 8 numeric + season>];
-  cv    [label=<<b>5–6  Validate &amp; tune</b><br/>10-fold stratified CV × 3 repeats<br/>each fold: ≈328 train / ≈36 validate<br/>imputation · scaling · one-hot fitted inside each fold<br/>76 settings: 12 LR · 28 tree · 36 NN<br/>metric: mean CV ROC-AUC (+ F1, recall)>, fillcolor="#e8f1fc", color="#257de0"];
+  cv    [label=<<b>5-6  Validate &amp; tune</b><br/>10-fold stratified CV × 3 repeats<br/>each fold: ≈328 train / ≈36 validate<br/>imputation - scaling - one-hot fitted inside each fold<br/>76 settings: 12 LR - 28 tree - 36 NN<br/>metric: mean CV ROC-AUC (+ F1, recall)>, fillcolor="#e8f1fc", color="#257de0"];
   pick  [label=<<b>7  Select &amp; refit</b><br/>best = L1 logistic regression, C = 1<br/>retrained on all 364 training blocks>, fillcolor="#e8f1fc", color="#257de0"];
-  eval  [label=<<b>8  Test once &amp; interpret</b><br/>confusion matrix · AUC · recall · precision<br/>F1 · MCC · bootstrap 95% CI · errors by group>, fillcolor="#fdeee6", color="#f47230"];
+  eval  [label=<<b>8  Test once &amp; interpret</b><br/>confusion matrix - AUC - recall - precision<br/>F1 - MCC - bootstrap 95% CI - errors by group>, fillcolor="#fdeee6", color="#f47230"];
 
   raw -> clean -> split;
   split -> train [label=" 80%"];
@@ -76,10 +76,10 @@ n, b, patches = a1.hist(mf, bins=bins, color=GREY, edgecolor="white", linewidth=
 for p, left in zip(patches, b[:-1]):
     if left >= 60:
         p.set_facecolor(ORANGE)
-a1.set_title("A  Raw data (n = 456): an isolated bar", fontsize=11.5)
+a1.set_title("A  Raw data (n = 456): two high readings", fontsize=11.5)
 a1.set_xlabel("material_flexibility")
 a1.set_ylabel("Number of city blocks")
-a1.annotate("2 blocks = 91.16\nnext highest = 40.45\n→ recording error", xy=(90.6, 7.5), xytext=(60, 34),
+a1.annotate("2 blocks = 91.16\nnext highest = 40.45\nPossible recording error", xy=(90.6, 7.5), xytext=(60, 34),
             fontsize=10.5, color=INK, ha="left",
             arrowprops=dict(arrowstyle="->", color=INK2, lw=1))
 a1.plot([91.66], [5.5], marker="v", color=ORANGE, ms=5.5)
@@ -90,7 +90,7 @@ a2.hist(clean_mf, bins=np.arange(24, 42, 1), color=BLUE, edgecolor="white", line
 a2.set_title("B  After cleaning: 454 valid values", fontsize=11.5)
 a2.set_xlabel("material_flexibility")
 a2.axvline(R["train_medians"]["material_flexibility"], color=ORANGE, lw=1.4)
-a2.text(34.0, 86, f"orange line = training\nmedian {R['train_medians']['material_flexibility']:.2f}, used to\nimpute the 2 errors\n(set to missing first)",
+a2.text(34.0, 86, f"Training median\n{R['train_medians']['material_flexibility']:.2f}",
         fontsize=9.5, color=INK, va="top", ha="left")
 for ax in (a1, a2):
     ax.yaxis.grid(True, color=GRID, lw=0.8)
@@ -180,7 +180,7 @@ for i in range(2):
                                     facecolor=BLUE if ok else ORANGE, alpha=0.16 if ok else 0.2,
                                     edgecolor=BLUE if ok else ORANGE, lw=1.6))
         ax.text(j + 0.5, i + 0.42, f"{n}", ha="center", va="center", fontsize=30, fontweight="bold", color=INK)
-        ax.text(j + 0.5, i + 0.68, f"{code} · {lab}", ha="center", va="center", fontsize=10.5, color=INK)
+        ax.text(j + 0.5, i + 0.68, f"{code} - {lab}", ha="center", va="center", fontsize=10.5, color=INK)
         ax.text(j + 0.5, i + 0.82, f"{100 * n / rowtot[i]:.1f}% of row", ha="center", va="center", fontsize=9.5, color=INK2)
 ax.set_xlim(0, 2); ax.set_ylim(2, 0)
 ax.set_xticks([0.5, 1.5]); ax.set_xticklabels(["No failure", "Failure"], fontsize=11)
@@ -190,8 +190,8 @@ ax.set_xlabel("Predicted", fontsize=11, labelpad=8); ax.set_ylabel("Actual", fon
 ax.tick_params(length=0)
 for s in ax.spines.values():
     s.set_visible(False)
-fig.text(0.02, -0.02, f"Test set, 92 unseen blocks, threshold 0.5 · accuracy {100*t['acc']:.1f}% · "
-         f"recall {100*t['recall']:.1f}% · precision {100*t['precision']:.1f}%", fontsize=9.5, color=INK2)
+fig.text(0.02, -0.02, f"Test set, 92 unseen blocks, threshold 0.5 - accuracy {100*t['acc']:.1f}% - "
+         f"recall {100*t['recall']:.1f}% - precision {100*t['precision']:.1f}%", fontsize=9.5, color=INK2)
 save(fig, "Fig4_confusion_matrix_test.png")
 
 # Fig 5 - ROC (optional)
@@ -240,7 +240,7 @@ ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows], fontsi
 ax.set_ylim(len(rows) - 0.4, -0.6)
 ax.tick_params(axis="y", length=0)
 ax.spines["left"].set_visible(False)
-ax.set_xlabel("Odds ratio of failure (log scale)   ← lowers risk  |  raises risk →")
+ax.set_xlabel("Odds ratio of failure (log scale)")
 ax.xaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
 save(fig, "Fig6_odds_ratios_final_model.png")
 
@@ -296,7 +296,7 @@ def relabel(txt):
             continue
         mm = re.match(r"value = \[([\d.]+), ([\d.]+)\]", line)
         if mm:
-            out.append(f"{int(float(mm.group(1)))} no fail · {int(float(mm.group(2)))} fail")
+            out.append(f"{int(float(mm.group(1)))} no fail - {int(float(mm.group(2)))} fail")
             continue
         mm = re.match(r"class = (.+)", line)
         if mm:
