@@ -6,14 +6,14 @@ digraph G {
   edge  [color="#666666", penwidth=1.2, arrowsize=0.7, fontname="Liberation Sans", fontsize=10.5, fontcolor="#666666"];
 
   raw   [label=<<b>1  Understand</b><br/>456 city blocks × 12 variables<br/>failure: 168 (36.8%) vs 288 (63.2%)>];
-  clean [label=<<b>2  Rule-based cleaning (whole file)</b><br/>2 typos fixed · 2 impossible values → missing>];
+  clean [label=<<b>2  Rule-based cleaning (whole file)</b><br/>2 typos corrected - 2 suspect readings set to missing>];
   split [label=<<b>3  Stratified 80 / 20 split</b> (seed 42)>];
-  train [label=<<b>Training set</b><br/>364 blocks<br/>230 no failure · 134 failure>, fillcolor="#e8f1fc", color="#257de0"];
-  test  [label=<<b>Test set — locked away</b><br/>92 blocks<br/>58 no failure · 34 failure>, fillcolor="#fdeee6", color="#f47230"];
+  train [label=<<b>Training set</b><br/>364 blocks<br/>230 no failure - 134 failure>, fillcolor="#e8f1fc", color="#257de0"];
+  test  [label=<<b>Held-out test set</b><br/>92 blocks<br/>58 no failure - 34 failure>, fillcolor="#fdeee6", color="#f47230"];
   screen[label=<<b>4  Screen variables</b> (training only)<br/>χ² tests, correlations → 8 numeric + season>];
-  cv    [label=<<b>5–6  Validate &amp; tune</b><br/>10-fold stratified CV × 3 repeats<br/>each fold: ≈328 train / ≈36 validate<br/>imputation · scaling · one-hot fitted inside each fold<br/>76 settings: 12 LR · 28 tree · 36 NN<br/>metric: mean CV ROC-AUC (+ F1, recall)>, fillcolor="#e8f1fc", color="#257de0"];
+  cv    [label=<<b>5-6  Validate &amp; tune</b><br/>10-fold stratified CV × 3 repeats<br/>each fold: ≈328 train / ≈36 validate<br/>imputation - scaling - one-hot fitted inside each fold<br/>76 settings: 12 LR - 28 tree - 36 NN<br/>metric: mean CV ROC-AUC (+ F1, recall)>, fillcolor="#e8f1fc", color="#257de0"];
   pick  [label=<<b>7  Select &amp; refit</b><br/>best = L1 logistic regression, C = 1<br/>retrained on all 364 training blocks>, fillcolor="#e8f1fc", color="#257de0"];
-  eval  [label=<<b>8  Test once &amp; interpret</b><br/>confusion matrix · AUC · recall · precision<br/>F1 · MCC · bootstrap 95% CI · errors by group>, fillcolor="#fdeee6", color="#f47230"];
+  eval  [label=<<b>8  Test once &amp; interpret</b><br/>confusion matrix - AUC - recall - precision<br/>F1 - MCC - bootstrap 95% CI - errors by group>, fillcolor="#fdeee6", color="#f47230"];
 
   raw -> clean -> split;
   split -> train [label=" 80%"];

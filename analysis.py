@@ -32,9 +32,9 @@ os.makedirs(OUT, exist_ok=True)
 NUM = ["material_flexibility", "structural_mass_ratio", "recent_precipitation",
        "infrastructure_age", "surface_debris", "vibration_exposure",
        "asset_density", "moisture_stress"]
-R = {}  # every number quoted on the poster is stored here
+R = {}
 
-# 1. audit
+# Data checks
 raw = pd.read_csv(RAW)
 R["n_rows"], R["n_cols"] = raw.shape
 R["class_counts_raw"] = raw.failure.value_counts().sort_index().to_dict()
@@ -49,7 +49,7 @@ R["mf_outliers"] = mf[mf > 60].round(3).tolist()
 R["mf_outlier_rows"] = (mf[mf > 60].index + 2).tolist()  # line numbers in csv (header = line 1)
 R["mf_max_valid"] = round(float(mf[mf <= 60].max()), 2)
 R["mf_min"] = round(float(mf.min()), 2)
-# consistency check: material_flexibility vs surface_debris (very highly correlated)
+# Estimate the two unusual readings from surface debris.
 ok = mf <= 60
 R["r_mf_sd"] = round(float(np.corrcoef(mf[ok], raw.surface_debris[ok])[0, 1]), 3)
 b1, b0 = np.polyfit(raw.surface_debris[ok], mf[ok], 1)
@@ -57,14 +57,14 @@ R["mf_expected_from_sd"] = [round(b0 + b1 * v, 1) for v in raw.surface_debris[~o
 R["recent_precip_zeros"] = int((raw.recent_precipitation == 0).sum())
 R["age_top2"] = sorted(raw.infrastructure_age.dropna().round(1).tolist())[-3:]
 
-# 2. cleaning (rule based, no statistics)
+# Recording errors
 df = raw.copy()
 df["inspection_season"] = df.inspection_season.replace({"sumer": "summer"})
 df["inspection_window"] = df.inspection_window.replace({"morni7ng": "morning"})
 df.loc[df.material_flexibility > 60, "material_flexibility"] = np.nan
 R["missing_after_rules"] = int(df[NUM].isna().sum().sum())
 
-# 3. split
+# Stratified split
 X = df.drop(columns=["failure"])
 y = df.failure
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.20, stratify=y,
@@ -76,7 +76,7 @@ R["train_medians"] = Xtr[NUM].median().round(3).to_dict()
 R["mf_outliers_in"] = {"train": int(raw.loc[Xtr.index, "material_flexibility"].gt(60).sum()),
                        "test": int(raw.loc[Xte.index, "material_flexibility"].gt(60).sum())}
 
-# 4. screening on TRAIN only
+# Training-set predictor screening
 tr = Xtr.assign(failure=ytr)
 screen = {}
 for c in ["inspection_season", "inspection_window", "inspector_id"]:
@@ -97,7 +97,7 @@ R["season_n_all"] = df.inspection_season.value_counts().to_dict()
 R["season_fail_all"] = df.groupby("inspection_season").failure.sum().to_dict()
 
 
-# 5. models
+# Candidate models
 def preprocessor(cats, scale=True):
     steps = [("impute", SimpleImputer(strategy="median"))]
     if scale:
@@ -174,7 +174,7 @@ print(json.dumps(R["best"], indent=1, default=str))
 json.dump(R, open(f"{OUT}/numbers_part1.json", "w"), indent=1, default=str)
 
 
-# 5b. feature-set ablation (best config per family)
+# Feature comparison with fixed model settings
 FEATURE_SETS = {
     "8 numeric only": [],
     "8 numeric + season (chosen)": ["inspection_season"],
@@ -203,7 +203,7 @@ else:
 R["ablation"] = abl.pivot(index="feature_set", columns="model", values="cv_auc_mean").round(4).to_dict()
 
 
-# 6. final model: retrain on ALL training data, test once
+# Held-out evaluation
 def metrics(y_true, prob, thr=0.5):
     pred = (prob >= thr).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_true, pred, labels=[0, 1]).ravel()
@@ -220,7 +220,7 @@ final.fit(Xtr, ytr)
 p_test = final.predict_proba(Xte)[:, 1]
 R["test"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in metrics(yte.values, p_test).items()}
 
-# bootstrap 95% CI on the test set (2000 resamples, stratified by class)
+# Stratified bootstrap intervals
 rng = np.random.default_rng(SEED)
 yt = yte.values
 idx1, idx0 = np.where(yt == 1)[0], np.where(yt == 0)[0]
@@ -233,12 +233,12 @@ for _ in range(2000):
 R["test_ci95"] = {k: [round(float(np.percentile(v, 2.5)), 3), round(float(np.percentile(v, 97.5)), 3)]
                   for k, v in boots.items()}
 
-# the two runners-up, for the record only (NOT used for selection)
+# Test AUC by family after model selection
 for fam, (m, sc) in BEST_MODELS.items():
     p = Pipeline([("prep", preprocessor(CATS, sc)), ("model", clone(m))]).fit(Xtr, ytr)
     R.setdefault("test_all_families_for_record", {})[fam] = round(roc_auc_score(yte, p.predict_proba(Xte)[:, 1]), 4)
 
-# 7. insights
+# Coefficients and permutation importance
 feat_names = NUM + [f"season={v}" for v in final.named_steps["prep"].named_transformers_["cat"].categories_[0]]
 coef = final.named_steps["model"].coef_[0]
 R["intercept"] = round(float(final.named_steps["model"].intercept_[0]), 3)
@@ -252,7 +252,7 @@ R["perm_importance_test_auc_drop"] = {c: [round(float(m), 4), round(float(s), 4)
                                       for c, m, s in sorted(zip(Xte.columns, pi.importances_mean, pi.importances_std),
                                                             key=lambda t: -t[1])}
 
-# out-of-fold predictions on the TRAINING set (validation predictions) for threshold + group analysis
+# Out-of-fold training predictions for threshold and subgroup comparisons
 oof = cross_val_predict(Pipeline([("prep", preprocessor(CATS, True)), ("model", lr(1, 1))]),
                         Xtr, ytr, cv=StratifiedKFold(10, shuffle=True, random_state=SEED),
                         method="predict_proba")[:, 1]
@@ -283,7 +283,7 @@ R["group_oof_season"] = by_group(Xtr, ytr.values, oof, "inspection_season")
 R["group_oof_window"] = by_group(Xtr, ytr.values, oof, "inspection_window")
 R["group_oof_inspector"] = by_group(Xtr, ytr.values, oof, "inspector_id")
 
-# decision trees for interpretability (fitted on all training data)
+# Export tree rules
 for d in (3, 5):
     tp_ = Pipeline([("prep", preprocessor(CATS, False)), ("model", tree(d, 10))]).fit(Xtr, ytr)
     names = NUM + [f"season={v}" for v in tp_.named_steps["prep"].named_transformers_["cat"].categories_[0]]
