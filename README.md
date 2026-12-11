@@ -10,18 +10,40 @@ L1 logistic regression achieved the highest mean validation ROC-AUC (0.9644). **
 
 [Final A3 poster](poster.pdf) - [Analysis notebook](analysis_notebook.ipynb) - [Orange workflow](Urban_failure_Orange_workflow.ows)
 
-## Project methodology
+## Project Methodology
 
-Each row represents one city block observed over a fixed monitoring period. The target, `failure`, records whether a failure occurred during that period. The model assigns a risk score to each block. A maintenance team can use the score to order inspections and a threshold to decide how many blocks to flag.
+Each row represents a city block monitored over a fixed period. The binary target, `failure`, indicates whether an infrastructure failure occurred (1) or not (0). The model estimates failure risk for each block, allowing maintenance teams to rank blocks by risk and prioritise inspections.
 
-| Sample | Blocks | Failures | No failure | Use |
-|---|---:|---:|---:|---|
-| Training | 364 | 134 | 230 | Screen predictors, tune models and compare warning thresholds |
-| Held-out test | 92 | 34 | 58 | Evaluate the selected model on unseen blocks |
+### Data splitting
 
-The 80/20 split was stratified by failure, giving a failure rate close to 37% in both samples. Within the 364 training blocks, each fit used nine folds (327 or 328 blocks) and scored the remaining fold (36 or 37 blocks). Three rounds of ten-fold cross-validation gave 30 scores per configuration. Every configuration used the same folds, with random seed 42.
+The dataset was divided using a stratified 80/20 train-test split to preserve the proportion of failures in both sets.
 
-The selection metric was mean validation ROC-AUC. AUC measures how often a failed block ranks above a block without a failure, giving half credit for tied scores [1]. The ranking lets a team start with the highest-risk blocks, however many visits it can make. Accuracy alone says little about the quality of that list. Predicting no failure for every block would be correct for 288 of 456 blocks (63.2%) and would miss every failure. [Methodology diagram](figs/Fig1_methodology_flow.png)
+| Dataset       | Blocks | Failures | No failure | Purpose                                                         |
+| ------------- | ------ | -------- | ---------- | --------------------------------------------------------------- |
+| Training      | 364    | 134      | 230        | Feature selection, hyperparameter tuning and threshold analysis |
+| Held-out test | 92     | 34       | 58         | Final model evaluation on unseen data                           |
+
+### Experimental procedure
+
+1. **Data understanding and preparation:** Examine variable types, missing values, distributions and recording errors.
+2. **Data splitting:** Apply a stratified 80/20 split and reserve the test set for final evaluation.
+3. **Feature selection:** Assess the contribution of numerical and categorical predictors using statistical analysis and cross-validation.
+4. **Model training and tuning:** Compare logistic regression, decision tree and neural network configurations using repeated stratified 10-fold cross-validation (3 repeats, 30 validation scores per configuration).
+5. **Model selection:** Select the final model based on validation performance, generalisation and interpretability.
+6. **Final evaluation:** Refit the selected model on all 364 training blocks and evaluate it on the 92 held-out blocks.
+7. **Further analysis:** Examine feature contributions, individual prediction errors, seasonal performance and alternative warning thresholds.
+
+All model configurations used the same cross-validation folds with random seed 42. Imputation, encoding and standardisation were fitted within each training fold to prevent preprocessing leakage.
+
+### Evaluation metric
+
+Mean validation ROC-AUC was used as the primary model selection metric. ROC-AUC measures the probability that a randomly selected failed block receives a higher risk score than a randomly selected non-failed block, with half credit for tied scores [1].
+
+This is particularly relevant when inspection resources are limited, as maintenance teams need to prioritise the highest-risk blocks. Accuracy alone can be misleading: predicting no failure for every block would achieve 63.2% accuracy while missing all 168 failures.
+
+Precision, recall, F1-score and the confusion matrix were also used to assess classification performance and the practical consequences of prediction errors.
+
+[Methodology diagram](figs/Fig1_methodology_flow.png)
 
 ## Data understanding and preparation
 
