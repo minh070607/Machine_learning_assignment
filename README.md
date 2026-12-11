@@ -1,8 +1,12 @@
-# Predicting urban infrastructure failure
+# Predicting Urban Infrastructure Failure: LR vs Decision Tree vs Neural Network
 
 CSCU9M5 - Introduction to Machine Learning - Student 30065296
 
-Infrastructure failed in 168 of the 456 monitored blocks (36.8%). To prioritise inspections, the analysis compared logistic regression, a decision tree and a neural network on how well they ranked blocks by risk. L1 logistic regression ranked highest in cross-validation (mean ROC-AUC 0.9644). **On the 92 held-out blocks, it caught 31 of 34 failures and raised one false alarm.**
+Unexpected infrastructure failures can disrupt essential urban services, including electricity, water supply and transport. With limited inspection and maintenance resources, identifying high-risk city blocks can help maintenance teams prioritise inspections and reduce the risk of service disruption.
+
+This project compares logistic regression, decision tree and neural network classifiers to predict infrastructure failure based on structural characteristics, environmental stress and operational conditions. The dataset contains 456 monitored city blocks, of which 168 experienced failures (36.8%).
+
+L1 logistic regression achieved the highest mean validation ROC-AUC (0.9644). **On the 92 held-out blocks, it detected 31 of 34 failures with only one false alarm.** However, out-of-fold analysis on the training data revealed lower recall outside summer.
 
 [Final A3 poster](poster.pdf) - [Analysis notebook](analysis_notebook.ipynb) - [Orange workflow](Urban_failure_Orange_workflow.ows)
 
