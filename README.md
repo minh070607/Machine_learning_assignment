@@ -65,7 +65,7 @@ The cleaning rule set flexibility above 60 to missing. This brought the number o
 
 The model encoded each season as a separate indicator. Assigning seasons the numbers 1 to 4 would impose an ordering and equal steps between seasons. Logistic regression and the neural network also standardised the numeric inputs, so a change of one training standard deviation had the same scale for age, density and debris. The decision tree kept the original units because its splits depend on the order of the measurements. Encoding, imputation and scaling were fitted inside each training fold.
 
-### Which inspection variables contributed?
+### Feature Selection and Justification
 
 Each row adds a predictor group to the row above. The models kept the settings selected for each family, so the change in mean validation ROC-AUC shows what the additional inputs contributed. [Feature comparison results](out/ablation.csv)
 
