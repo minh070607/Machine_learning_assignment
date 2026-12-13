@@ -69,16 +69,22 @@ The model encoded each season as a separate indicator. Assigning seasons the num
 
 ### Feature Selection and Justification
 
-Each row adds a predictor group to the row above. The models kept the settings selected for each family, so the change in mean validation ROC-AUC shows what the additional inputs contributed. [Feature comparison results](out/ablation.csv)
+The contribution of each predictor group was evaluated by progressively adding categorical variables to the eight numerical measurements. Hyperparameters were kept fixed within each model family to assess changes in mean validation ROC-AUC.
 
-| Inputs | Logistic regression | Decision tree | Neural network |
+| **Input features** | **Logistic regression** | **Decision tree** | **Neural network** |
 |---|---:|---:|---:|
-| Eight numeric measurements | 0.9280 | 0.8932 | 0.9254 |
-| Add inspection season | 0.9644 | 0.9463 | 0.9631 |
-| Add inspection window | 0.9642 | 0.9463 | 0.9619 |
-| Add inspector ID as well | 0.9632 | 0.9422 | 0.9623 |
+| Eight numerical measurements | 0.9280 | 0.8932 | 0.9254 |
+| + Inspection season | **0.9644** | **0.9463** | **0.9631** |
+| + Inspection window | 0.9642 | 0.9463 | 0.9619 |
+| + Inspector ID | 0.9632 | 0.9422 | 0.9623 |
 
-Season made the largest difference for all three models. For logistic regression, the gain was about 0.036 AUC, from 0.9280 to 0.9644. In the training set, failures occurred in 87 of 102 summer blocks and only 3 of 100 winter blocks. A chi-square test of season and failure gave 163.6 on three degrees of freedom (*p* < 0.001). Inspection window (*p* = 0.359) and inspector ID (*p* = 0.444) showed weaker associations. Neither gave a consistent validation gain once season was included. The final inputs were the eight numeric measurements and inspection season.
+**Inspection season:** Adding season improved validation ROC-AUC across all three models, with gains of 0.0364 for logistic regression, 0.0531 for the decision tree and 0.0377 for the neural network. This was consistent with the training data, where 85.3% of summer blocks experienced failures (87/102), compared with only 3.0% of winter blocks (3/100). A chi-square test confirmed a statistically significant association between season and failure (χ² = 163.6, df = 3, *p* < 0.001).
+
+**Inspection window and inspector ID:** Neither variable showed a statistically significant association with failure (*p* = 0.359 and *p* = 0.444, respectively). Adding them after season provided no consistent improvement in validation performance.
+
+**Final feature selection:** The eight numerical measurements and inspection season were retained for all three model families. Inspection window and inspector ID were excluded because they provided no consistent additional predictive value under the evaluated configurations.
+
+[Full feature comparison results](https://github.com/minh070607/Machine_learning_assignment/blob/main/out/ablation.csv)
 
 ## Modelling and hyperparameter selection
 
