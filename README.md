@@ -195,18 +195,21 @@ The model also achieved a test ROC-AUC of **0.997**, indicating that it ranked f
 
 ## What drove the predictions?
 
-### Surface debris and asset density carried more weight than age
+### Key Predictive Factors
 
-| Predictor change | Multiplier on estimated failure odds |
+| Numerical predictor | Odds ratio (+1 SD) |
 |---|---:|
-| Surface debris increases by one training standard deviation | 4.20 |
-| Asset density increases by one training standard deviation | 3.02 |
-| Infrastructure age increases by one training standard deviation | 1.18 |
-| Summer inspection compared with autumn | 7.55 |
+| Surface debris | **4.20** |
+| Asset density | **3.02** |
+| Infrastructure age | 1.18 |
 
-Each comparison holds the other inputs fixed. The multipliers apply to odds. For example, a block at 20% predicted risk has odds of 1 to 4. Multiplying those odds by 4.20 gives odds of 1.05 to 1, or about 51% predicted risk. This describes the model's estimate for a change in debris. The data do not establish what would happen if debris were removed.
+*Each odds ratio represents a one-standard-deviation increase in the corresponding predictor, holding all other predictors constant.*
 
-L1 retained three numeric coefficients and three seasonal indicators. It reduced the other five numeric coefficients to zero. Material flexibility is a useful example. It tracked surface debris closely, so once the model had assigned weight to debris, flexibility contributed little extra information. [Final model coefficients and odds ratios](figs/Fig6_odds_ratios_final_model.png)
+Surface debris and asset density showed stronger predictive associations with failure than infrastructure age. Their estimated failure odds increased by factors of 4.20 and 3.02, respectively, compared with 1.18 for age. These associations do not imply causation.
+
+L1 regularisation retained three numerical predictors and three seasonal indicators while reducing the remaining five numerical coefficients to zero. This removed potentially redundant features, such as material flexibility, which was highly correlated with surface debris (r = 0.972), resulting in a simpler and more interpretable model.
+
+[Final model coefficients and odds ratios](figs/Fig6_odds_ratios_final_model.png)
 
 ### A missed summer failure
 
