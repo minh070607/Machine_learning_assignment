@@ -247,17 +247,27 @@ The common pattern across the three missed failures suggests that the model may 
 
 [Source data](urbandata.csv)
 
-## Choosing a maintenance threshold
+## Optimising Maintenance Decisions
 
-Lowering the threshold sends more blocks for inspection. The operational question is how many extra inspections are warranted to catch an additional failure. The poster assigns five units of cost to each missed failure and one to each false alarm. This lets the team compare the consequences of changing the threshold [6]. The table applies that assumption to the same 364 out-of-fold training predictions at each threshold. Cost is measured in false-alarm units.
+Lowering the classification threshold allows more potential failures to be detected but increases the number of false alarms and required inspections. To evaluate this trade-off, a cost-sensitive analysis was conducted using cross-validation predictions from the 364 training blocks.
 
-| Warning threshold | Failures missed | False alarms | Inspections flagged | Estimated cost (5 x misses + false alarms) |
+The analysis assumes that missing a failure is five times more costly than generating a false alarm.
+
+**Estimated cost = 5 × Missed failures + False alarms**
+
+| Threshold | Missed failures | False alarms | Inspections flagged | Estimated cost |
 |---|---:|---:|---:|---:|
 | 0.50 | 18 | 12 | 128 | 102 |
 | 0.30 | 10 | 26 | 150 | 76 |
-| 0.16 | 5 | 41 | 170 | 66 |
+| 0.16 | **5** | 41 | 170 | **66** |
 
-Moving from 0.50 to 0.16 caught 13 additional failures and added 29 false alarms. Together these account for 42 extra inspections. The estimated cost fell from 102 (5 x 18 + 12) to 66 (5 x 5 + 41), a reduction of **35%**. A team able to make only 150 visits among these 364 blocks could accommodate the 0.30 threshold. The 0.16 threshold would require another 20 visits. Actual staffing and the cost of service disruption determine which trade-off is practical. The 35% saving applies to the training predictions under the assumed costs. The held-out test used 0.50. The underlying counts, inspection totals and costs are in the `threshold_oof` section of the [saved results](out/numbers.json).
+Reducing the threshold from 0.50 to 0.16 detected 13 additional failures while generating 29 additional false alarms. Under the assumed cost ratio, this reduced the estimated cost from 102 to 66, representing a **35% reduction in estimated cost**, although 42 additional inspections would be required.
+
+A threshold of 0.30 offers an intermediate option when inspection capacity is limited. Ultimately, the appropriate threshold depends on available resources, operational priorities and the actual costs of missed failures and false alarms.
+
+These findings highlight the potential of threshold adjustment to improve maintenance efficiency and reduce estimated operational costs.
+
+[Detailed threshold analysis](out/numbers.json)
 
 ## Limitations and conclusion
 
