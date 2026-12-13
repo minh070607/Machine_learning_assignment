@@ -290,7 +290,7 @@ The analysis reads `urbandata.csv` and saves results to `out/`. To repeat all mo
 
 Independent refitting reproduced the selected logistic regression results, with minor numerical variations in neural network performance that did not affect model selection.
 
-The Orange workflow provides an additional visual implementation of the model comparison and held-out evaluation.
+All results reported in this README and on the poster come from the Python analysis, which is the primary implementation. The Orange workflow is provided for reference only, as a visual overview of the pipeline and the best configuration of each model family. Because Orange uses its own 80/20 split, a single run of 10-fold cross-validation and its own learner implementations, its scores may differ slightly from the Python results.
 
 - [Python analysis script](analysis.py)
 - [Jupyter notebook](analysis_notebook.ipynb)
