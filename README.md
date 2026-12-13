@@ -187,9 +187,11 @@ The warning threshold was 0.50. Rows are actual outcomes and columns are the mod
 | No failure | 57 | 1 |
 | Failure | 3 | 31 |
 
-At that threshold, 88 of 92 decisions were correct (95.7% accuracy). Of the 32 blocks flagged, 31 failed (96.9% precision). Of the 34 actual failures, the model caught 31 (91.2% recall). F1, which combines precision and recall, was 0.939. If every warning had prompted an inspection, one visit would have gone to a block that did not fail. Three failures would have received no warning.
+Using the classification threshold of 0.50, the selected model achieved a test accuracy of **95.7%**, correctly classifying 88 of the 92 observations. It detected 31 of the 34 actual failures (91.2% recall), with only one false positive (96.9% precision) and three false negatives, resulting in an F1 score of **0.939**.
 
-Across all thresholds, test ROC-AUC was 0.997. Its 95% bootstrap interval was 0.989 to 1.000, from 2,000 resamples of the test predictions with each outcome class sampled separately. A high AUC can coexist with missed failures at 0.50. A block may rank above most blocks without a failure while still falling below the warning threshold. [Held-out ROC curve](figs/Fig5_ROC_curve.png)
+The model also achieved a test ROC-AUC of **0.997**, indicating that it ranked failure cases above non-failure cases in nearly all positive–negative pairs. The 95% bootstrap confidence interval was [0.989, 1.000], estimated using 2,000 stratified bootstrap resamples of the test predictions. While the model demonstrated strong discriminative performance, the three missed failures suggest some scope for further improvement in failure detection. These results highlight the potential to improve failure detection through threshold adjustment, depending on operational priorities and the relative costs of missed failures and false alarms.
+
+[Held-out ROC curve](figs/Fig5_ROC_curve.png)
 
 ## What drove the predictions?
 
