@@ -90,58 +90,93 @@ The contribution of each predictor group was evaluated by progressively adding c
 
 The search covered 12 logistic regression settings, 28 decision tree settings and 36 neural network settings. With 30 validation folds per setting, the grid required 2,280 fits. The tables give mean validation ROC-AUC to three decimal places. Selection used the unrounded values, which matters wherever two settings display the same score. [All 76 configurations and fold statistics](out/grid_results.csv)
 
-### Logistic regression - penalty and strength
+### Logistic Regression – Penalty Type and Strength
 
-Logistic regression combines the measurements into a weighted score and converts that score into a probability of failure. An L1 penalty can set individual weights to zero [4]. L2 shrinks weights towards zero and can retain several correlated predictors. The poster uses penalty strength `lambda`. The Python implementation uses its inverse, `C = 1 / lambda`. Moving right across this table increases the penalty. The solver was `liblinear` throughout.
+Two types of regularisation were evaluated to control model complexity and reduce overfitting:
 
-| Penalty / lambda | 0.01 | 0.1 | 1 | 10 | 100 | 1000 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+- **L1 regularisation:** Can reduce individual coefficients to zero, effectively performing feature selection.
+- **L2 regularisation:** Shrinks coefficients towards zero while allowing correlated predictors to remain in the model.
+
+Six penalty strengths (`lambda`) were tested for each penalty type. In the Python implementation, `C = 1 / lambda`, meaning that a higher lambda corresponds to stronger regularisation. The `liblinear` solver was used for all configurations.
+
+| **Penalty / Lambda** | **0.01** | **0.1** | **1** | **10** | **100** | **1000** |
+|---|---|---|---|---|---|---|
 | Equivalent C | 100 | 10 | 1 | 0.1 | 0.01 | 0.001 |
-| L1 | 0.960 | 0.961 | 0.964 | 0.956 | 0.921 | 0.500 |
+| L1 | 0.960 | 0.961 | **0.964** | 0.956 | 0.921 | 0.500 |
 | L2 | 0.960 | 0.961 | 0.964 | 0.958 | 0.941 | 0.933 |
 
-L1 with `lambda = 1` (`C = 1`) gave the best mean AUC, 0.9644. L2 at the same strength reached 0.9640. At the strongest L1 penalty, every feature coefficient fell to zero. All blocks received the same score, so the model lost its ability to rank failures and AUC fell to 0.500. At the weakest L1 penalty, AUC was 0.960. The middle setting retained the signals that mattered while dropping several redundant measurements.
+**Effect of regularisation:** Both penalty types performed well under moderate regularisation. However, excessively strong L1 regularisation (`lambda = 1000`) reduced all feature coefficients to zero, resulting in identical predictions for every block and an AUC of 0.500.
 
-### Decision tree - depth and leaf size
+**Best configuration:** L1 with `lambda = 1` (`C = 1`) achieved the highest mean validation AUC of **0.9644**, slightly outperforming L2 at the same strength (0.9640). This configuration balanced predictive performance and model simplicity by retaining informative predictors while removing several redundant measurements.
 
-The tree split blocks into groups using Gini impurity, a measure of how mixed the two classes are within a group. Maximum depth limited the number of decisions along a path. Minimum leaf size set the fewest training blocks allowed to support a final risk estimate.
+### Decision Tree – Maximum Depth and Minimum Leaf Size
 
-| Maximum depth / minimum leaf | 1 | 5 | 10 | 20 |
-| --- | ---: | ---: | ---: | ---: |
+The decision tree used Gini impurity as its splitting criterion. Two hyperparameters were evaluated to control tree complexity:
+
+- **Maximum depth:** Limits the number of decisions along each path.
+- **Minimum leaf size:** Determines the minimum number of training observations required in each terminal node.
+
+Seven depth settings and four minimum leaf sizes were tested.
+
+| **Maximum depth / Minimum leaf size** | **1** | **5** | **10** | **20** |
+|---|---|---|---|---|
 | 2 | 0.909 | 0.910 | 0.911 | 0.915 |
 | 3 | 0.931 | 0.941 | 0.945 | 0.939 |
 | 4 | 0.913 | 0.931 | 0.946 | 0.943 |
-| 5 | 0.861 | 0.927 | 0.946 | 0.940 |
+| 5 | 0.861 | 0.927 | **0.946** | 0.940 |
 | 6 | 0.861 | 0.929 | 0.942 | 0.940 |
 | 8 | 0.858 | 0.924 | 0.942 | 0.940 |
 | Unlimited | 0.864 | 0.924 | 0.942 | 0.940 |
 
-Depth 5 with at least 10 blocks per leaf gave the highest tree AUC (0.9463). At the same depth, reducing the minimum leaf size to one dropped AUC to 0.861. An unlimited tree with single-block leaves reached 1.000 AUC on its training folds and only 0.864 on validation. It could separate the blocks it had seen, but the extra splits transferred poorly. A shallower example shows the kind of rule the tree learned. Its first split was at a surface debris reading of 9.49, followed on the lower-debris branch by inspection season. [Depth-three tree and decision rules](figs/Fig8_decision_tree_depth3.png)
+**Effect of tree complexity:** Deeper trees with smaller leaves were more prone to overfitting. An unrestricted tree with a minimum leaf size of one achieved a training AUC of 1.000 but a validation AUC of only 0.864. Increasing the minimum leaf size generally improved validation performance by preventing the tree from learning overly specific patterns.
 
-### Neural network - hidden layers and weight penalty
+**Best configuration:** A maximum depth of 5 and a minimum leaf size of 10 achieved the highest mean validation AUC of **0.9463**. At the same depth, reducing the minimum leaf size to one lowered validation AUC to 0.861, demonstrating the importance of controlling tree complexity.
 
-Five networks used one hidden layer with 3, 5, 10, 20 or 50 units. A sixth used two layers with 10 units each. All used ReLU activation and the L-BFGS solver. The second parameter, `alpha`, controlled the L2 penalty on the weights. The search increased the penalty tenfold at each step so that each architecture could be compared under both weak and strong regularisation [5].
+### Neural Network – Hidden Layer Architecture and Regularisation
 
-| Hidden units / alpha | 0.0001 | 0.001 | 0.01 | 0.1 | 1 | 10 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+Six neural network architectures were evaluated: five single-hidden-layer networks with 3, 5, 10, 20 or 50 neurons, and one two-hidden-layer network with 10 neurons per layer.
+
+Two aspects of model complexity were investigated:
+
+- **Hidden layer architecture:** Controls the network's capacity to learn complex relationships.
+- **Regularisation strength (`alpha`):** Controls the L2 penalty applied to network weights to reduce overfitting.
+
+All configurations used ReLU activation and the L-BFGS solver.
+
+| **Hidden units / Alpha** | **0.0001** | **0.001** | **0.01** | **0.1** | **1** | **10** |
+|---|---|---|---|---|---|---|
 | 3 | 0.929 | 0.930 | 0.920 | 0.937 | 0.957 | 0.961 |
 | 5 | 0.916 | 0.927 | 0.933 | 0.940 | 0.958 | 0.961 |
 | 10 | 0.923 | 0.922 | 0.927 | 0.931 | 0.952 | 0.961 |
 | 20 | 0.926 | 0.937 | 0.937 | 0.942 | 0.956 | 0.961 |
 | 50 | 0.925 | 0.933 | 0.938 | 0.944 | 0.953 | 0.961 |
-| (10, 10) | 0.929 | 0.932 | 0.935 | 0.930 | 0.951 | 0.963 |
+| (10, 10) | 0.929 | 0.932 | 0.935 | 0.930 | 0.951 | **0.963** |
 
-For the two-layer network, increasing `alpha` from 0.0001 to 10 lowered training AUC from almost 1.000 to 0.9711 and raised validation AUC from 0.9292 to 0.9631. At `alpha = 10`, all five single-layer networks scored about 0.961. For these data, the choice of weight penalty mattered more than widening a single layer from 3 to 50 units.
+**Effect of regularisation:** Stronger regularisation generally improved validation performance across all architectures. For the two-hidden-layer network, increasing `alpha` from 0.0001 to 10 reduced training AUC from nearly 1.000 to 0.9711 while improving validation AUC from 0.9292 to 0.9631. This indicates that stronger regularisation reduced overfitting and improved generalisation.
 
-### Final model selection
+**Effect of network architecture:** Validation performance varied across architectures depending on the regularisation strength. At `alpha = 10`, all five single-hidden-layer networks achieved a similar validation AUC of approximately 0.961, suggesting that increasing the number of neurons alone did not necessarily improve predictive performance within the evaluated configurations. The two-hidden-layer architecture achieved a slightly higher AUC under the same regularisation strength.
 
-| Best setting in each family | Mean validation AUC | Fold SD | Mean F1 | Mean recall | Training AUC minus validation AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic regression - L1, C = 1 | **0.9644** | 0.0382 | 0.882 | 0.859 | 0.0072 |
-| Decision tree - depth 5, minimum leaf 10 | 0.9463 | 0.0515 | 0.833 | 0.814 | 0.0336 |
-| Neural network - layers (10, 10), alpha = 10 | 0.9631 | 0.0402 | 0.867 | 0.841 | 0.0080 |
+**Best configuration:** The network with two hidden layers of 10 neurons each and `alpha = 10` achieved the highest mean validation AUC of **0.9631**.
 
-L1 logistic regression led the neural network by 0.0013 in mean AUC. With such a narrow margin, recall and the size of the training-validation gap also mattered. Among the three family winners, L1 caught the largest share of failures in validation (0.859) and had the smallest gap (0.0072). Its six non-zero coefficients also made it possible to trace an individual warning back to the measurements [3]. The selected model was refitted on all 364 training blocks. SD is the standard deviation over the 30 folds. The poster rounds SD to three decimal places directly from the full-precision scores.
+### Final Model Selection
+
+The best configuration from each model family was compared using mean validation AUC, standard deviation, F1 score, recall and the training–validation AUC gap.
+
+| **Best configuration** | **Mean validation AUC** | **AUC SD** | **Mean F1** | **Mean recall** | **Train–validation AUC gap** |
+|---|---|---|---|---|---|
+| Logistic Regression – L1, C = 1 | **0.9644** | **0.0382** | **0.882** | **0.859** | **0.0072** |
+| Decision Tree – Depth 5, minimum leaf 10 | 0.9463 | 0.0515 | 0.833 | 0.814 | 0.0336 |
+| Neural Network – (10, 10), alpha = 10 | 0.9631 | 0.0402 | 0.867 | 0.841 | 0.0080 |
+
+*For each configuration, the mean validation AUC and its standard deviation (SD) were calculated across the 30 validation folds from three repetitions of stratified 10-fold cross-validation. Values reported on the poster are rounded directly from the full-precision results.*
+
+**Predictive performance:** Logistic regression achieved the highest mean validation AUC, F1 score and recall. Although its AUC advantage over the neural network was only 0.0013, it also detected a larger proportion of failures.
+
+**Generalisation and stability:** Logistic regression achieved the lowest validation AUC standard deviation (0.0382) and the smallest training–validation gap (0.0072), indicating more consistent validation performance across folds and less apparent overfitting among the three selected configurations.
+
+**Interpretability:** The L1 penalty retained only six non-zero feature coefficients, making it easier to identify the predictors contributing to individual failure predictions. This is particularly valuable when model predictions are used to support infrastructure maintenance decisions.
+
+**Final decision:** L1 logistic regression with `C = 1` was selected based on its combination of predictive performance, generalisation and interpretability. The selected model was then refitted on all 364 training observations before evaluation on the held-out test set.
 
 ## Held-out results and errors
 
