@@ -61,7 +61,9 @@ The raw histogram shows two identical readings of 91.16. The other 454 lie betwe
 
 ![Material flexibility before and after flagging the two readings of 91.16](figs/Fig2_histogram_material_flexibility.png)
 
-The cleaning rule set flexibility above 60 to missing. This brought the number of missing numeric entries from 11 to 13. Median imputation kept all 456 blocks. Each training fold supplied the medians for its validation fold. When the final model was fitted on all 364 training blocks, its flexibility median was 31.94. Two spelling corrections merged `sumer` with `summer` and `morni7ng` with `morning`. Leaving either typo in place would have created a category represented by a single block.
+A flexibility threshold of 60 was chosen because it lies within the clear gap between the 454 remaining observations (24.92–40.45) and the two anomalous readings (both 91.16). Any threshold within this gap would identify the same two observations. Their inconsistency with the strong relationship between material flexibility and surface debris (r = 0.972) further supported treating them as probable recording errors rather than genuine extreme measurements.
+
+Flexibility values above 60 were therefore treated as missing, increasing the number of missing numeric entries from 11 to 13. Median imputation retained all 456 blocks, with imputation statistics fitted separately within each training fold. The flexibility median for the final training set was 31.94. Two spelling corrections merged `sumer` with `summer` and `morni7ng` with `morning`, preventing the creation of categories containing only one observation.
 
 The model encoded each season as a separate indicator. Assigning seasons the numbers 1 to 4 would impose an ordering and equal steps between seasons. Logistic regression and the neural network also standardised the numeric inputs, so a change of one training standard deviation had the same scale for age, density and debris. The decision tree kept the original units because its splits depend on the order of the measurements. Encoding, imputation and scaling were fitted inside each training fold.
 
