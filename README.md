@@ -211,24 +211,41 @@ L1 regularisation retained three numerical predictors and three seasonal indicat
 
 [Final model coefficients and odds ratios](figs/Fig6_odds_ratios_final_model.png)
 
-### A missed summer failure
+### Seasonal Risk and Detection Gaps
 
-The block on line 305 of `urbandata.csv` failed during a summer inspection. Starting with summer and average numeric inputs, the model assigned 78% risk. Substituting the block's older infrastructure raised the estimate to 82%. Its lower surface debris brought the estimate to 79%, and its low asset density brought it down to **46%**, below the 50% warning threshold. The notebook reconstructs these four estimates from the fitted model, substituting one recorded measurement at a time. Line 305 counts the CSV header as line 1. [Source data](urbandata.csv)
+Failure rates were calculated using all 456 blocks. Detection performance was evaluated through ten-fold cross-validation on the training set at a classification threshold of 0.50.
 
-Two of the three missed test failures occurred in summer and one in autumn. All three had asset density below the training mean. Three cases are too few to justify changing the coefficient, but they identify a specific group to examine when more failures are recorded.
-
-### Seasonal risk and detection gaps
-
-The failure rate below uses all 456 blocks. Detection and false alarms use one out-of-fold prediction per **training** block at threshold 0.50. In this additional ten-fold pass, each block was scored by a model fitted on the other nine folds.
-
-| Season | Failures / all blocks | Failure rate | Training failures caught | Training false alarms / blocks without failure |
+| Season | Failures / Blocks | Failure rate | Recall (CV) | False alarms (CV) |
 |---|---:|---:|---:|---:|
-| Winter | 3 / 115 | 2.6% | 2 / 3 | 0 / 97 |
-| Spring | 11 / 85 | 12.9% | 6 / 11 | 6 / 54 |
-| Autumn | 39 / 122 | 32.0% | 25 / 33 | 3 / 64 |
-| Summer | 115 / 134 | 85.8% | 83 / 87 | 3 / 15 |
+| Winter | 3/115 | 2.6% | 66.7% (2/3) | 0/97 |
+| Spring | 11/85 | 12.9% | 54.5% (6/11) | 6/54 |
+| Autumn | 39/122 | 32.0% | 75.8% (25/33) | 3/64 |
+| Summer | 115/134 | 85.8% | 95.4% (83/87) | 3/15 |
 
-Summer accounted for 29% of blocks and 68% of failures. There were only 14 failures across winter and spring in the training set. The model caught 95% of summer training failures, compared with 55% in spring. Winter recall was based on just three failures, so one different prediction would change it by 33 percentage points. The held-out set contained no winter or spring failures. Its high overall recall therefore gives no direct estimate of detection in those seasons. [Seasonal error analysis](figs/Fig7_errors_by_season.png)
+Summer accounted for only 29% of all blocks but 68% of recorded failures. The model achieved its highest recall in summer (95.4%), with lower detection rates in other seasons, particularly spring (54.5%).
+
+However, only 14 winter and spring failures were available in the training set, and neither season contained failures in the held-out test set. More data are therefore needed to distinguish seasonal differences in detection performance from the effects of limited training samples.
+
+[Seasonal error analysis](figs/Fig7_errors_by_season.png)
+
+### Analysis of Missed Failures
+
+Of the three failures missed on the held-out test set, two occurred in summer and one in autumn. All three shared a common characteristic: **asset density below the training mean**.
+
+To understand why the model missed a summer failure (line 305 of `urbandata.csv`, counting the header as line 1), season was fixed at summer and all numerical features were initially set to their training means. The three numerical features with non-zero coefficients were then progressively replaced with their actual values to examine their individual effects on the predicted probability.
+
+| Cumulative input adjustment | Predicted failure probability |
+|---|---:|
+| Summer + average numerical inputs | 78% |
+| + Older infrastructure | 82% |
+| + Lower surface debris | 79% |
+| + Lower asset density | **46%** |
+
+Despite the high initial estimated risk, low asset density reduced the predicted failure probability below the 50% classification threshold, resulting in a missed failure.
+
+The common pattern across the three missed failures suggests that the model may not fully capture failure risk in blocks with low asset density. Further data collection and investigation of additional risk factors are needed to better understand missed failures.
+
+[Source data](urbandata.csv)
 
 ## Choosing a maintenance threshold
 
