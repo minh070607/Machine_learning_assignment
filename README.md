@@ -6,7 +6,7 @@ Unexpected infrastructure failures can disrupt essential urban services, includi
 
 This project compares logistic regression, decision tree and neural network classifiers to predict infrastructure failure based on structural characteristics, environmental stress and operational conditions. The dataset contains 456 monitored city blocks, of which 168 experienced failures (36.8%).
 
-L1 logistic regression achieved the highest mean validation ROC-AUC (0.9644). **On the 92 held-out blocks, it detected 31 of 34 failures with only one false alarm.** However, out-of-fold analysis on the training data revealed lower recall outside summer.
+L1 logistic regression achieved the highest mean validation ROC-AUC (0.9644). **On the 92 held-out blocks, it detected 31 of 34 failures with only one false alarm.**
 
 [Final A3 poster](poster.pdf) - [Analysis notebook](analysis_notebook.ipynb) - [Orange workflow](Urban_failure_Orange_workflow.ows)
 
