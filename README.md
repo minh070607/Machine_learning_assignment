@@ -182,7 +182,7 @@ The best configuration from each model family was compared using mean validation
 
 The warning threshold was 0.50. Rows are actual outcomes and columns are the model's decisions.
 
-| Actual outcome | No warning | Warning |
+| Actual / Predicted | No failure | Failure |
 |---|---:|---:|
 | No failure | 57 | 1 |
 | Failure | 3 | 31 |
