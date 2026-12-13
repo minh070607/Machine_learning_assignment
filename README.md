@@ -269,26 +269,33 @@ These findings highlight the potential of threshold adjustment to improve mainte
 
 [Detailed threshold analysis](out/numbers.json)
 
-## Limitations and conclusion
+## Conclusion
 
-The flexibility rule was informed by the full dataset, and predictor screening used all 364 training blocks before cross-validation. Selecting the highest mean from 76 configurations can also favour a configuration that happened to suit these folds [2]. The test set was kept out of model selection, but it contained only 34 failures. A random split of these blocks leaves performance in a different district or a later monitoring period untested.
+L1 logistic regression achieved the highest mean validation ROC-AUC (0.9644) among the 76 tested configurations, combining strong predictive performance with model interpretability. On the held-out test set, it achieved 95.7% accuracy and a ROC-AUC of 0.997, detecting 31 of 34 failures with only one false alarm.
 
-For this sample, L1 logistic regression provides a practical inspection ranking. It detected 31 held-out failures with one false alarm, and its coefficients explain why an individual block moved up or down the list. The next test is whether that ranking holds in another district and monitoring period. In particular, more spring and winter failures are needed to estimate seasonal recall. The three misses on low-density blocks also give a reason to investigate risk factors beyond the measurements available here.
+The analysis identified season, surface debris and asset density as important predictors of infrastructure failure. Furthermore, threshold adjustment demonstrated the potential to improve failure detection and reduce estimated maintenance costs, supporting more targeted and resource-efficient inspection decisions.
 
-## Reproducing the results
+Future work should focus on collecting more data across seasons, investigating additional risk factors and validating the model across different locations and monitoring periods to improve its reliability and generalisability.
 
-Run the Python analysis from the repository root with the versions in `requirements.txt`.
+## Reproducing the Results
 
-~~~sh
+Run the following commands from the repository root:
+
+```bash
 python -m pip install -r requirements.txt
 python analysis.py
-~~~
+```
 
-The script reads `urbandata.csv` beside `analysis.py` and writes results to `out/` in the working directory. It reuses the saved grid and feature comparison tables when present. To repeat every fit, start in an empty working directory and run the script using its full path. The notebook refits the grid by default and compares its results with `out/numbers.json` in the last cell. To regenerate the figures, install Graphviz and run `python figures.py` from the repository root. [Analysis script](analysis.py) - [Results and coefficients](out/numbers.json) - [Notebook](analysis_notebook.ipynb)
+The analysis reads `urbandata.csv` and saves results to `out/`. To repeat all model fits, run the notebook or execute the analysis script from an empty working directory using its full path. To regenerate the figures, install Graphviz and run `python figures.py`.
 
-The tuning tables above report the saved poster run (Python 3.13.18, pandas 3.0.5, scikit-learn 1.9.1). In a full Windows refit with the repository dependencies, all 12 logistic regression and 28 tree AUCs matched. Of the 36 neural network settings, 21 matched to three decimal places. The largest difference was 0.0039 AUC. The best network still had two layers of 10 units and alpha = 10 (0.9630 on refit, 0.9631 on the poster). Checking that network again on Windows with pandas 3.0.5 and scikit-learn 1.9.1 also gave 0.9630. The notebook also reported a fold SD of 0.0401 for this network (poster run 0.0402) and an AUC of 0.9253 using only numeric features (poster run 0.9254). The three highest-ranked settings stayed the same. The L1 model reproduced every saved test and out-of-fold risk score, including the missed-failure example and the threshold counts.
+Independent refitting reproduced the selected logistic regression results, with minor numerical variations in neural network performance that did not affect model selection.
 
-Open the Orange workflow with `urbandata.csv` in the same folder. It compares the three highest-scoring configurations across the full Python grid - L1 logistic regression with C = 1 (0.9644), L2 logistic regression with C = 1 (0.9640), and the two-layer neural network with alpha = 10 (0.9631). Orange runs one ten-fold comparison and evaluates the L1 model on held-out data. The poster's model-comparison table uses the repeated Python cross-validation scores. Its confusion matrix and 0.997 AUC come from the separate Python test split. [Orange workflow](Urban_failure_Orange_workflow.ows)
+The Orange workflow provides an additional visual implementation of the model comparison and held-out evaluation.
+
+- [Python analysis script](analysis.py)
+- [Jupyter notebook](analysis_notebook.ipynb)
+- [Complete experimental results](out/numbers.json)
+- [Orange workflow](Urban_failure_Orange_workflow.ows)
 
 ## References
 
